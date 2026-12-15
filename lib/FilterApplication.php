@@ -33,7 +33,8 @@ final class FilterApplication
             $filter = new BaselineFilter($baseline);
             $errors = $filter->filter($filterConfig);
 
-            $this->printResult($errors);
+            $asPhp = $numBaselines === 1 && str_ends_with($baseline->getFilePath(), '.php');
+            $this->printResult($errors, $asPhp);
         }
 
         if ($numBaselines > 0) {
@@ -57,7 +58,7 @@ final class FilterApplication
     /**
      * @param list<BaselineError> $errors
      */
-    private function printResult(array $errors): void
+    private function printResult(array $errors, bool $asPhp): void
     {
         $ignoreErrors = [];
         foreach ($errors as $error) {
@@ -83,12 +84,13 @@ final class FilterApplication
 
         }
 
-        // encode analog PHPStan
-        $neon = Neon::encode([
-            'parameters' => [
-                'ignoreErrors' => $ignoreErrors,
-            ],
-        ], true);
+        $result = ['parameters' => ['ignoreErrors' => $ignoreErrors]];
+        if ($asPhp) {
+            echo '<?php', PHP_EOL, 'return ', var_export($result, true), ';', PHP_EOL;
+            return;
+        }
+
+        $neon = Neon::encode($result, true);
 
         if (substr($neon, -2) !== "\n\n") {
             throw new ShouldNotHappenException();
