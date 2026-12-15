@@ -74,6 +74,13 @@ Filter a existing baseline and output only errors matching the given filter key:
 $ phpstan-baseline-filter *phpstan-baseline.neon --include=Invalid-Phpdocs
 ```
 
+When the pattern matches a single PHP baseline, the filter prints a PHP file that returns the filtered configuration.
+NEON input and patterns matching multiple files keep the existing NEON output.
+
+```
+$ phpstan-baseline-filter phpstan-baseline.php --include=Invalid-Phpdocs > filtered.php
+```
+
 [Currently supported filter keys](https://github.com/staabm/phpstan-baseline-analysis/blob/1e8ea32a10e1a50c3fd21396201495a1ae1a5d1d/lib/ResultPrinter.php#L42-L51) can be found in the source.
 
 ## example graph analysis

@@ -33,6 +33,32 @@ PHP;
         $this->assertSame(0, $exitCode);
     }
 
+    function testFilterPhpBaseline():void
+    {
+        $app = new FilterApplication();
+        $config = FilterConfig::fromArgs('--include='.ResultPrinter::KEY_DEPRECATIONS);
+
+        ob_start();
+        $exitCode = $app->start(__DIR__ . '/fixtures/all-in.php', $config);
+        $rendered = ob_get_clean();
+
+        $this->assertSame(0, $exitCode);
+        $this->assertStringStartsWith('<?php', $rendered);
+
+        $file = tempnam(sys_get_temp_dir(), 'baseline');
+        try {
+            file_put_contents($file, $rendered);
+            $baseline = require $file;
+            $this->assertEquals(['parameters' => ['ignoreErrors' => [[
+                'message' => '#^Instantiation of deprecated class Zend_Db_Expr\\.$#',
+                'count' => 2,
+                'path' => '/controllers/AccountWatchlistController.php',
+            ]]]], $baseline);
+        } finally {
+            unlink($file);
+        }
+    }
+
     function testMultiInclude():void
     {
         $app = new FilterApplication();
